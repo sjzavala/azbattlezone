@@ -1,10 +1,6 @@
 {
   "playbook": [
     {
-      "title": "Calls & comms",
-      "body": "Our shared language: numbering the field, bunker names, and how we call eliminations."
-    },
-    {
       "title": "Drill library",
       "body": "Snap-shooting, run-and-gun, 2v1 closes, bunker moves. Link videos as you film them."
     }
@@ -42,5 +38,108 @@
       "url": "https://example.com/photos",
       "note": "Drop your footage here."
     }
-  ]
+  ],
+  "callouts": {
+    "note": "If you don't know a specific call or what it means, just start a conversation and speak plain English.",
+    "groups": [
+      {
+        "name": "Body management",
+        "calls": [
+          {
+            "call": "54",
+            "meaning": "5 friendly players, 4 enemy players, and so on."
+          },
+          {
+            "call": "Kill 1 – 5",
+            "meaning": "Killed 1 to 5 enemy players."
+          },
+          {
+            "call": "Ricky",
+            "meaning": "Kill off the right."
+          },
+          {
+            "call": "Double Ricky",
+            "meaning": "2 kills off the right."
+          },
+          {
+            "call": "Murder",
+            "meaning": "Kill off the middle."
+          },
+          {
+            "call": "Double Murder",
+            "meaning": "2 kills off the middle."
+          },
+          {
+            "call": "Lucy",
+            "meaning": "Kill off the left."
+          },
+          {
+            "call": "Double Lucy",
+            "meaning": "2 kills off the left."
+          },
+          {
+            "call": "Touchdown",
+            "meaning": "Kill 5. Relax, double check, close out the point."
+          },
+          {
+            "call": "Charger",
+            "meaning": "Snake corner and snake are empty."
+          },
+          {
+            "call": "Comanche",
+            "meaning": "Dorito corner and doritos are empty."
+          },
+          {
+            "call": "Red Alert",
+            "meaning": "Snake is hot, location unsure."
+          },
+          {
+            "call": "Danger",
+            "meaning": "Doritos are hot, location unsure."
+          },
+          {
+            "call": "Poison",
+            "meaning": "Enemy on the other side of your bunker."
+          },
+          {
+            "call": "Lightning",
+            "meaning": "Snake side is drawing guns / being a threat."
+          },
+          {
+            "call": "Thunder",
+            "meaning": "Dorito side is drawing guns / being a threat."
+          }
+        ]
+      },
+      {
+        "name": "Commands",
+        "calls": [
+          {
+            "call": "Recon",
+            "meaning": "Relax, slow down, relay known info, find the bodies, start a conversation."
+          },
+          {
+            "call": "Ziptie",
+            "meaning": "Bunker (insert bunker name)."
+          },
+          {
+            "call": "???",
+            "meaning": "Shoot (insert bunker name)."
+          },
+          {
+            "call": "Catfish",
+            "meaning": "Set a trap."
+          },
+          {
+            "call": "Negative",
+            "meaning": "Cancel call for that bunker."
+          },
+          {
+            "call": "BBQ",
+            "meaning": "Relax, stay in your bunker, get small, open your ears, protect your..."
+          }
+        ]
+      }
+    ]
+  }
 }

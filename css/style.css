@@ -99,6 +99,16 @@ a.card h3::after { content: " →"; color: var(--accent); }
 .count { font: 600 1rem var(--body); color: var(--muted); text-transform: none; letter-spacing: 0; vertical-align: middle; }
 .subhead { font-size: 1.3rem; color: var(--muted); margin: 2rem 0 .8rem; }
 
+/* Callouts */
+.callouts { margin-bottom: 2rem; }
+#callout-search { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: .45rem .9rem; font: 500 .9rem var(--body); width: min(240px, 100%); }
+.callout-note { margin: .8rem 0 0; padding: .7rem 1rem; border-left: 3px solid var(--accent-2); background: rgba(182,242,58,.07); border-radius: 0 8px 8px 0; color: var(--text); font-size: .92rem; }
+.callout-group { font: 600 .78rem var(--body); text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin: 1.4rem 0 .6rem; }
+.callout-grid { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin: 0; }
+.callout { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .7rem .9rem; display: flex; gap: .8rem; align-items: baseline; }
+.callout dt { font: 800 1.25rem var(--display); text-transform: uppercase; color: var(--text); min-width: 6.5rem; flex-shrink: 0; }
+.callout dd { margin: 0; color: var(--muted); font-size: .9rem; }
+
 /* Accordion */
 .accordion details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: .6rem; }
 .accordion summary { cursor: pointer; padding: 1rem 1.2rem; font: 800 1.25rem var(--display); text-transform: uppercase; list-style: none; display: flex; justify-content: space-between; }

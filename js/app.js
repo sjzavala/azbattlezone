@@ -145,7 +145,24 @@ function renderRoster(sort = "rank") {
 }
 
 /* ---------- Playbook, gear, links ---------- */
+function renderCallouts(c) {
+  if (!c) { $("#callouts").hidden = true; return; }
+  $("#callout-note").textContent = c.note || "";
+  const draw = (q = "") => {
+    q = q.trim().toLowerCase();
+    const html = (c.groups || []).map(g => {
+      const calls = g.calls.filter(x => !q || (x.call + " " + x.meaning).toLowerCase().includes(q));
+      return calls.length ? `<h4 class="callout-group">${esc(g.name)}</h4><dl class="callout-grid">${calls.map(x =>
+        `<div class="callout"><dt>${esc(x.call)}</dt><dd>${esc(x.meaning)}</dd></div>`).join("")}</dl>` : "";
+    }).join("");
+    $("#callout-groups").innerHTML = html || `<p class="empty">No call matches "${esc(q)}". Speak plain English!</p>`;
+  };
+  draw();
+  $("#callout-search").addEventListener("input", e => draw(e.target.value));
+}
+
 function renderResources(r) {
+  renderCallouts(r.callouts);
   $("#playbook-list").innerHTML = (r.playbook || []).map(p =>
     `<details><summary>${esc(p.title)}</summary><p>${esc(p.body)}</p></details>`).join("");
 
