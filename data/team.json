@@ -43,5 +43,27 @@
     "3": "Home",
     "4": "Dorito Support",
     "5": "Dorito Attacker"
-  }
+  },
+  "lines": [
+    {
+      "name": "Gold",
+      "division": "D5",
+      "color": "#e0b020"
+    },
+    {
+      "name": "Royal",
+      "division": "D5",
+      "color": "#3a63e8"
+    },
+    {
+      "name": "Red",
+      "division": "D4",
+      "color": "#e03a3a"
+    },
+    {
+      "name": "Black",
+      "division": "D4",
+      "color": "#8a8f98"
+    }
+  ]
 }

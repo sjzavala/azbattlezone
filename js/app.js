@@ -110,7 +110,7 @@ function renderNews(items) {
 }
 
 /* ---------- Roster ---------- */
-let roster = [], posNames = {};
+let roster = [], posNames = {}, lines = [], lineFilter = "", rosterSort = "rank";
 const posLabel = p => {
   if (!p) return "";
   return String(p).replace(/#/g, "").split(/\s*(or|\/)\s*/).map(x => posNames[x] || x).join(" ").replace(/\s+\/\s+/g, "/");
@@ -125,6 +125,7 @@ function playerCard(p) {
     ${p.number ? `<span class="num">${esc(p.number)}</span>` : ""}
     ${p.photo ? `<img class="avatar" src="${esc(p.photo)}" alt="">` : `<div class="avatar">${esc(initials)}</div>`}
     ${p.captain ? `<p class="captain">Captain</p>` : ""}
+    ${lineBadge(p.line)}
     <h3>${esc(p.name)}</h3>
     <p class="muted">${p.number ? "#" + esc(p.number) : "No number yet"}</p>
     ${pos[0] ? `<p class="pos">${esc(pos[0])}</p>` : ""}
@@ -133,13 +134,31 @@ function playerCard(p) {
   </div>`;
 }
 
-function renderRoster(sort = "rank") {
-  const active = roster.filter(p => p.status !== "pending");
+function lineBadge(name) {
+  const l = lines.find(x => x.name.toLowerCase() === String(name || "").toLowerCase());
+  return l ? `<p class="line-badge" style="--line:${esc(l.color)}">${esc(l.name)} line</p>` : "";
+}
+
+function renderLines() {
+  if (!lines.length) return;
+  const count = n => roster.filter(p => p.status !== "pending" && (p.line || "").toLowerCase() === n.toLowerCase()).length;
+  $("#line-cards").innerHTML = `<button class="line-card ${!lineFilter ? "active" : ""}" data-line=""><b>All players</b><small>${roster.filter(p => p.status !== "pending").length} players</small></button>` +
+    lines.map(l => { const c = count(l.name); return `
+    <button class="line-card ${lineFilter === l.name ? "active" : ""}" data-line="${esc(l.name)}" style="--line:${esc(l.color)}">
+      <span class="line-div">${esc(l.division)}</span><b>${esc(l.name)}</b><small>${c ? c + " players" : "Roster coming soon"}</small>
+    </button>`; }).join("");
+  $("#line-cards").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { lineFilter = b.dataset.line; renderRoster(); }));
+}
+
+function renderRoster(sort = rosterSort) {
+  rosterSort = sort;
+  renderLines();
+  const active = roster.filter(p => p.status !== "pending" && (!lineFilter || (p.line || "").toLowerCase() === lineFilter.toLowerCase()));
   const pending = roster.filter(p => p.status === "pending");
   const num = n => n === "" ? Infinity : Number(n) + (n.length > 1 && n.startsWith("0") ? -0.5 / n.length : 0);
   active.sort(sort === "number" ? (a, b) => num(a.number) - num(b.number) : (a, b) => (b.points ?? -1) - (a.points ?? -1));
   $("#roster-count").textContent = `${active.length} players`;
-  $("#roster-grid").innerHTML = active.map(playerCard).join("");
+  $("#roster-grid").innerHTML = active.map(playerCard).join("") || `<p class="empty">The ${esc(lineFilter)} line roster hasn't been set yet.</p>`;
   $("#roster-pending").innerHTML = pending.length
     ? `<h3 class="subhead">Pending / joining</h3><div class="card-grid">${pending.map(playerCard).join("")}</div>` : "";
 }
@@ -205,7 +224,7 @@ document.querySelectorAll("#nav a").forEach(a => a.addEventListener("click", () 
 (async () => {
   const run = async (name, fn) => { try { fn(await load(name)); } catch (err) { console.error(err); } };
   await Promise.all([
-    run("team", t => { posNames = t.positionNames || {}; renderTeam(t); }),
+    run("team", t => { posNames = t.positionNames || {}; lines = t.lines || []; renderTeam(t); }),
     run("events", ev => { allEvents = ev; renderEvents(); renderNextEvent(); }),
     run("announcements", renderNews),
     run("roster", r => { roster = r; renderRoster(); }),

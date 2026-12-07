@@ -17,6 +17,8 @@ All content lives in the `data/` folder. On GitHub, open a file, click the ‚úèÔ∏
 **Event format:** `{ "date": "2027-01-23", "endDate": "2027-01-24", "time": "7:00 AM", "title": "...", "type": "tournament", "location": "...", "notes": "..." }`
 `type` can be `practice`, `tournament`, or `meeting`. `endDate` is optional.
 
+**Lines:** the four lines (Gold D5, Royal D5, Red D4, Black D4) are set in `data/team.json` under `lines`. To put a player on a line, set `"line": "Red"` (etc.) on them in `data/roster.json`. The line cards fill in automatically.
+
 **Photos:** upload to `img/` and set `"photo": "img/player-name.jpg"`.
 
 **Colors:** change `--accent` and `--accent-2` at the top of `css/style.css`.
