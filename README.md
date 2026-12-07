@@ -41,3 +41,17 @@ Then open http://localhost:8080. Opening `index.html` directly won't load the da
 
 ## Privacy
 The site is public. Use first name + last initial for youth players, never post home addresses, phone numbers or birthdays, and get parent OK before posting photos of minors.
+
+## Layouts & plays board
+
+The **Layouts** section lets anyone draw plays on a field layout: free draw, arrows, numbered player markers, 5 colors, undo/redo, full screen, and save or share the picture. Drawings save on each person's own device.
+
+- **Players:** tap **Upload layout** and pick a top-down screenshot of the layout (for example from GunzUp). It stays on that device.
+- **Coaches: add a layout everyone sees.** Upload the image to `img/layouts/` on GitHub, then add an entry to `data/layouts.json`:
+
+```json
+[
+  { "id": "nxl-2027-e1", "title": "NXL 2027 Event 1", "event": "Jan 23–24", "image": "img/layouts/nxl-2027-e1.jpg", "gunzup": "https://gunzup.com/..." }
+]
+```
+`gunzup` is optional. It adds a "View 3D on GunzUp" link. The first layout in the list opens by default.

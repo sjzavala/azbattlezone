@@ -20,6 +20,7 @@
       <a href="#roster">Roster</a>
       <a href="#coaches">Coaches</a>
       <a href="#playbook">Playbook</a>
+      <a href="#layouts">Layouts</a>
       <a href="#gear">Gear</a>
       <a href="#links">Links</a>
       <a href="#contact">Contact</a>
@@ -79,6 +80,46 @@
       <div id="playbook-list" class="accordion"></div>
     </section>
 
+    <section id="layouts" class="section">
+      <div class="section-head">
+        <h2>Layouts &amp; plays</h2>
+        <a class="ghost-link" href="https://gunzup.com/" target="_blank" rel="noopener">Find layouts on GunzUp ↗</a>
+      </div>
+      <p class="muted">Pick a layout or upload one (a top-down screenshot from GunzUp works great), then draw your breakouts and plays. Drawings save on this device. Download or share the image to send it to the team chat.</p>
+      <div id="lb-gallery" class="lb-gallery"></div>
+      <div id="layout-board" class="layout-board">
+        <div class="lb-bar">
+          <h3 id="lb-title">Blank field</h3>
+          <a id="lb-link" class="lb-link" target="_blank" rel="noopener" hidden>View 3D on GunzUp ↗</a>
+        </div>
+        <div id="lb-tools" class="lb-tools">
+          <div class="lb-group">
+            <button data-tool="pen" class="active" title="Free draw">✏️ Draw</button>
+            <button data-tool="arrow" title="Arrow">➜ Arrow</button>
+            <button data-tool="dot" title="Player marker">● Player</button>
+            <span id="lb-label-wrap" hidden><input id="lb-label" maxlength="2" placeholder="#" aria-label="Marker label"></span>
+          </div>
+          <div class="lb-group" id="lb-colors">
+            <button data-color="#ff5a1f" class="swatch active" aria-label="Orange"></button>
+            <button data-color="#b6f23a" class="swatch" aria-label="Green"></button>
+            <button data-color="#3aa0ff" class="swatch" aria-label="Blue"></button>
+            <button data-color="#ffffff" class="swatch" aria-label="White"></button>
+            <button data-color="#ffd23a" class="swatch" aria-label="Yellow"></button>
+            <input id="lb-size" type="range" min="2" max="12" value="4" aria-label="Line size">
+          </div>
+          <div class="lb-group">
+            <button id="lb-undo" title="Undo">↶</button>
+            <button id="lb-redo" title="Redo">↷</button>
+            <button id="lb-clear">Clear</button>
+            <button id="lb-download">⬇ Save image</button>
+            <button id="lb-share" hidden>Share</button>
+            <button id="lb-full" title="Full screen">⛶</button>
+          </div>
+        </div>
+        <div class="lb-canvas-wrap"><canvas id="lb-canvas"></canvas></div>
+      </div>
+    </section>
+
     <section id="gear" class="section">
       <div class="section-head">
         <h2>Game-day gear</h2>
@@ -104,5 +145,6 @@
   </footer>
 
   <script src="js/app.js"></script>
+  <script src="js/layouts.js"></script>
 </body>
 </html>
