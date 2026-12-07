@@ -1,0 +1,47 @@
+{
+  "name": "AZ Battlezone",
+  "tagline": "Arizona paintball. One team. All in.",
+  "about": "AZ Battlezone is a competitive paintball team based in Arizona. This site is our front door: schedule, roster, playbook, gear lists and everything else players, parents and coaches need in one place.",
+  "homeField": {
+    "name": "Home Field (update me)",
+    "address": "123 Field Rd, Phoenix, AZ",
+    "mapUrl": "https://maps.google.com/?q=Phoenix+AZ+paintball"
+  },
+  "contact": {
+    "email": "team@example.com",
+    "phone": "",
+    "groupChat": "https://example.com/join-our-chat"
+  },
+  "social": [
+    {
+      "label": "Instagram",
+      "url": "https://instagram.com/"
+    },
+    {
+      "label": "YouTube",
+      "url": "https://youtube.com/"
+    }
+  ],
+  "coaches": [
+    {
+      "name": "Coach Name",
+      "role": "Head Coach",
+      "bio": "Short bio, years playing, what they focus on.",
+      "contact": "coach@example.com"
+    },
+    {
+      "name": "Coach Name",
+      "role": "Assistant Coach",
+      "bio": "Short bio.",
+      "contact": ""
+    }
+  ],
+  "positionNames": {
+    "_note": "Map position numbers (from the roster sheet) to names.",
+    "1": "Snake Attacker",
+    "2": "Snake Support",
+    "3": "Home",
+    "4": "Dorito Support",
+    "5": "Dorito Attacker"
+  }
+}

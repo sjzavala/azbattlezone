@@ -1,0 +1,25 @@
+{
+  "playbook": [
+    { "title": "Break-out lanes", "body": "Who shoots which lane off the horn, by position. Add a diagram image in /img and link it here." },
+    { "title": "Calls & comms", "body": "Our shared language: numbering the field, bunker names, and how we call eliminations." },
+    { "title": "Drill library", "body": "Snap-shooting, run-and-gun, 2v1 closes, bunker moves. Link videos as you film them." }
+  ],
+  "gear": [
+    "Marker + spare battery / charged board",
+    "Mask (field-approved, anti-fog lens) + spare lens",
+    "Tank, filled",
+    "Pod pack + 4–6 pods",
+    "Jersey + pants",
+    "Cleats",
+    "Knee/elbow pads",
+    "Squeegee + barrel swab",
+    "Water + snacks + sunscreen (it's Arizona)",
+    "Signed waiver on file"
+  ],
+  "links": [
+    { "label": "Field waiver", "url": "https://example.com/waiver", "note": "Every player, every season." },
+    { "label": "League rules", "url": "https://example.com/rules", "note": "Rulebook for the series we play." },
+    { "label": "Team dues / payments", "url": "https://example.com/pay", "note": "Ask a coach if you're unsure what's owed." },
+    { "label": "Shared photos & video", "url": "https://example.com/photos", "note": "Drop your footage here." }
+  ]
+}
