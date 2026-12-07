@@ -55,3 +55,5 @@ The **Layouts** section lets anyone draw plays on a field layout: free draw, arr
 ]
 ```
 `gunzup` is optional. It adds a "View 3D on GunzUp" link. The first layout in the list opens by default.
+
+**Cache tip:** after changing CSS or JS files, bump the `?v=` number on their links in `index.html` so phones load the new version right away. (Edits to the `data/` files don't need this.)
