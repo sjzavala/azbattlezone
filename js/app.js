@@ -90,13 +90,21 @@ function renderNextEvent() {
   $("#next-meta").textContent = [fmtLong(parseDate(next.date)), next.time, next.location].filter(Boolean).join(" · ");
 
   const target = parseDate(next.date);
+  let prev = [];
   const tick = () => {
     const ms = target - new Date();
     if (ms <= 0) { $("#countdown").innerHTML = `<div><b>Today</b><span>Game on</span></div>`; clearInterval(countdownTimer); return; }
-    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
-    $("#countdown").innerHTML = [[d, "days"], [h, "hrs"], [m, "min"]].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("");
+    const vals = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
+    const labels = ["days", "hrs", "min", "sec"];
+    if (!prev.length) $("#countdown").innerHTML = labels.map(l => `<div><b></b><span>${l}</span></div>`).join("");
+    const bs = $("#countdown").querySelectorAll("b");
+    vals.forEach((v, i) => {
+      const txt = i ? String(v).padStart(2, "0") : String(v);
+      if (prev[i] !== txt) { bs[i].textContent = txt; bs[i].classList.remove("tick"); void bs[i].offsetWidth; bs[i].classList.add("tick"); }
+      prev[i] = txt;
+    });
   };
-  tick(); countdownTimer = setInterval(tick, 30000);
+  tick(); countdownTimer = setInterval(tick, 1000);
 }
 
 /* ---------- News ---------- */
@@ -219,6 +227,71 @@ $(".menu-btn").addEventListener("click", e => {
   e.currentTarget.setAttribute("aria-expanded", open);
 });
 document.querySelectorAll("#nav a").forEach(a => a.addEventListener("click", () => $("#nav").classList.remove("open")));
+
+/* ---------- Paint splats ---------- */
+function splatPath(seed = Math.random) {
+  // Organic blob: random radii with a few long "arms", smoothed with curves through midpoints.
+  const n = 24, pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + seed() * 0.15;
+    const arm = seed() < 0.22 ? 1.35 + seed() * 0.35 : 0.82 + seed() * 0.22;
+    pts.push([Math.cos(a) * 50 * arm, Math.sin(a) * 50 * arm]);
+  }
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  let m = mid(pts[n - 1], pts[0]), d = `M${m[0].toFixed(1)} ${m[1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], q = mid(p, pts[(i + 1) % n]);
+    d += `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+  }
+  let drops = "";
+  for (let i = 0; i < 7; i++) {
+    const a = seed() * Math.PI * 2, r = 74 + seed() * 22, s = 2.5 + seed() * 6;
+    drops += `<circle cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r).toFixed(1)}" r="${s.toFixed(1)}"/>`;
+  }
+  return `<path d="${d}Z"/>${drops}`;
+}
+(() => {
+  const big = document.getElementById("big-splat");
+  if (big) big.innerHTML = `<g fill="currentColor">${splatPath()}</g>`;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#ff5a1f", "#b6f23a", "#3a9bff", "#ffd23a", "#ff4fa3"];
+  document.addEventListener("pointerdown", e => {
+    if (e.target.closest("canvas, input, textarea, select, .lb-tools, button")) return;
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "-100 -100 200 200"); s.classList.add("click-splat");
+    s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px";
+    s.style.setProperty("--r", Math.round(Math.random() * 360) + "deg");
+    s.innerHTML = `<g fill="${colors[Math.floor(Math.random() * colors.length)]}">${splatPath()}</g>`;
+    document.body.appendChild(s);
+    s.addEventListener("animationend", () => s.remove());
+  });
+})();
+
+// Safety net: if the browser stalls CSS animations, never leave the hero invisible.
+setTimeout(() => document.documentElement.classList.add("anim-done"), 2500);
+
+/* ---------- Modern touches: active nav + scroll reveal ---------- */
+(() => {
+  const links = [...document.querySelectorAll("#nav a")];
+  const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const setActive = () => {
+    const y = window.scrollY + window.innerHeight * 0.35;
+    let current = null;
+    sections.forEach(s => { if (s.offsetTop <= y) current = s; });
+    links.forEach(a => a.classList.toggle("active", !!current && a.getAttribute("href") === "#" + current.id));
+  };
+  window.addEventListener("scroll", setActive, { passive: true });
+  setActive();
+
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll(".card, .event, .news, .callout, .line-card, .checklist li, details").forEach((c, i) => c.style.setProperty("--i", i));
+      e.target.classList.add("in"); io.unobserve(e.target);
+    }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".section, .hero-grid").forEach(el => { el.classList.add("reveal"); io.observe(el); });
+})();
 
 /* ---------- Boot ---------- */
 (async () => {

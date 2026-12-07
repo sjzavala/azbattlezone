@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=b307207">
+  <link rel="stylesheet" href="css/style.css?v=anim4">
 </head>
 <body>
   <header class="topbar">
@@ -30,14 +30,23 @@
   <main id="top">
     <section class="hero">
       <div class="hero-inner">
+        <div class="shot" aria-hidden="true"><span class="ball"></span><svg class="big-splat" id="big-splat" viewBox="-100 -100 200 200"></svg></div>
         <p class="eyebrow">Arizona Paintball</p>
         <h1 id="team-name">AZ Battlezone</h1>
         <p id="tagline" class="tagline"></p>
-        <div id="next-event" class="next-card" hidden>
-          <p class="label">Next up</p>
-          <h2 id="next-title"></h2>
-          <p id="next-meta" class="muted"></p>
-          <div class="countdown" id="countdown" aria-live="polite"></div>
+        <div class="hero-grid">
+          <div id="next-event" class="next-card" hidden>
+            <p class="label">Next up</p>
+            <h2 id="next-title"></h2>
+            <p id="next-meta" class="muted"></p>
+            <div class="countdown" id="countdown" aria-live="polite"></div>
+          </div>
+          <nav class="quick" aria-label="Quick links">
+            <a href="#schedule"><span>📅</span><b>Schedule</b></a>
+            <a href="#roster"><span>🎯</span><b>Roster</b></a>
+            <a href="#playbook"><span>📣</span><b>Callouts</b></a>
+            <a href="#layouts"><span>🗺️</span><b>Layouts</b></a>
+          </nav>
         </div>
       </div>
     </section>
@@ -153,7 +162,7 @@
     <p><span id="footer-name">AZ Battlezone</span> · Play hard, play safe, masks on.</p>
   </footer>
 
-  <script src="js/app.js?v=b307207"></script>
-  <script src="js/layouts.js?v=b307207"></script>
+  <script src="js/app.js?v=anim4"></script>
+  <script src="js/layouts.js?v=anim4"></script>
 </body>
 </html>
