@@ -118,7 +118,7 @@ function renderNews(items) {
 }
 
 /* ---------- Roster ---------- */
-let roster = [], posNames = {}, lines = [], lineFilter = "", rosterSort = "rank";
+let roster = [], posNames = {}, lines = [], lineFilter = "", divFilter = "", rosterSort = "rank";
 const posLabel = p => {
   if (!p) return "";
   return String(p).replace(/#/g, "").split(/\s*(or|\/)\s*/).map(x => posNames[x] || x).join(" ").replace(/\s+\/\s+/g, "/");
@@ -158,15 +158,28 @@ function renderLines() {
   $("#line-cards").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { lineFilter = b.dataset.line; renderRoster(); }));
 }
 
+function renderDivFilter() {
+  const base = roster.filter(p => p.status !== "pending" && (!lineFilter || (p.line || "").toLowerCase() === lineFilter.toLowerCase()));
+  const divs = [...new Set(roster.filter(p => p.classification).map(p => p.classification))].sort((a, b) => a - b);
+  if (!divs.length) { $("#div-filter").innerHTML = ""; return; }
+  const chip = (val, label, n) => `<button class="chip ${String(divFilter) === String(val) ? "active" : ""}" data-div="${val}" aria-pressed="${String(divFilter) === String(val)}">${label}<span>${n}</span></button>`;
+  $("#div-filter").innerHTML = `<span class="chips-label">Division</span>` + chip("", "All", base.length) +
+    divs.map(d => chip(d, "D" + d, base.filter(p => p.classification === d).length)).join("");
+  $("#div-filter").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    divFilter = b.dataset.div === "" ? "" : Number(b.dataset.div); renderRoster();
+  }));
+}
+
 function renderRoster(sort = rosterSort) {
   rosterSort = sort;
   renderLines();
-  const active = roster.filter(p => p.status !== "pending" && (!lineFilter || (p.line || "").toLowerCase() === lineFilter.toLowerCase()));
+  renderDivFilter();
+  const active = roster.filter(p => p.status !== "pending" && (!lineFilter || (p.line || "").toLowerCase() === lineFilter.toLowerCase()) && (divFilter === "" || p.classification === divFilter));
   const pending = roster.filter(p => p.status === "pending");
   const num = n => n === "" ? Infinity : Number(n) + (n.length > 1 && n.startsWith("0") ? -0.5 / n.length : 0);
   active.sort(sort === "number" ? (a, b) => num(a.number) - num(b.number) : (a, b) => (b.points ?? -1) - (a.points ?? -1));
   $("#roster-count").textContent = `${active.length} players`;
-  $("#roster-grid").innerHTML = active.map(playerCard).join("") || `<p class="empty">The ${esc(lineFilter)} line roster hasn't been set yet.</p>`;
+  $("#roster-grid").innerHTML = active.map(playerCard).join("") || `<p class="empty">${lineFilter && !roster.some(p => (p.line || "").toLowerCase() === lineFilter.toLowerCase()) ? `The ${esc(lineFilter)} line roster hasn't been set yet.` : "No players match these filters."}</p>`;
   $("#roster-pending").innerHTML = pending.length
     ? `<h3 class="subhead">Pending / joining</h3><div class="card-grid">${pending.map(playerCard).join("")}</div>` : "";
 }

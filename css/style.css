@@ -109,6 +109,15 @@ a.card h3::after { content: " →"; color: var(--accent); }
 .line-div { position: absolute; top: .6rem; right: .7rem; font-size: .72rem; font-weight: 600; padding: .1rem .45rem; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
 .line-badge { margin: 0 0 .1rem; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--line); }
 
+/* Division chips */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: -.2rem 0 1.2rem; }
+.chips-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-right: .2rem; }
+.chip { display: inline-flex; align-items: center; gap: .45rem; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: .35rem .5rem .35rem .85rem; font: 600 .88rem var(--body); cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
+.chip span { font-size: .72rem; min-width: 1.5rem; text-align: center; padding: .1rem .4rem; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+.chip:hover { border-color: rgba(255,255,255,.25); transform: translateY(-1px); }
+.chip.active { background: var(--accent-2); border-color: var(--accent-2); color: #111; }
+.chip.active span { background: rgba(0,0,0,.15); color: #111; }
+
 /* Callouts */
 .callouts { margin-bottom: 2rem; }
 #callout-search { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: .45rem .9rem; font: 500 .9rem var(--body); width: min(240px, 100%); }
