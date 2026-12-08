@@ -59,3 +59,21 @@ The **Layouts** section lets anyone draw plays on a field layout: free draw, arr
 `gunzup` is optional. It adds a "View 3D on GunzUp" link. The first layout in the list opens by default.
 
 **Cache tip:** after changing CSS or JS files, bump the `?v=` number on their links in `index.html` so phones load the new version right away. (Edits to the `data/` files don't need this.)
+
+## Live rooms (draw plays together)
+
+The Layouts board has a **👥 Live room** button. Someone taps **Start a room**, sends the invite link (or the 6-character code) to the team, and everyone who joins sees the same layout and every line as it's drawn. The room is saved, so people can rejoin later with the same link.
+
+- **Undo** removes your own last line. **Clear** and switching the layout change it for everyone in the room.
+- Rooms run on **Firebase Realtime Database** (Google, free "Spark" plan, no credit card).
+
+### One-time setup (about 5 minutes)
+
+1. Go to <https://console.firebase.google.com>, sign in with a Google account, and click **Create a project** (name it e.g. `az-battlezone`). Google Analytics can be turned off.
+2. In the left menu: **Build → Realtime Database → Create database**. Pick the **United States** location and start in **locked mode**.
+3. Open the database's **Rules** tab, replace everything with the contents of [`firebase-rules.json`](firebase-rules.json), and click **Publish**.
+4. Go to **Project settings** (gear icon) → **Your apps** → click the **`</>`** (Web) icon, give it a nickname, and register it (no hosting needed).
+5. Firebase shows a `firebaseConfig = { ... }` block. Copy it into [`js/firebase-config.js`](js/firebase-config.js), replacing `window.AZBZ_FIREBASE = null;` with `window.AZBZ_FIREBASE = { ...those values... };`. Make sure it includes `databaseURL`.
+6. Commit. Live rooms switch on as soon as the site updates.
+
+The config values aren't secret; the rules file limits the database to room data with 6-character codes. Rooms can't be listed, so only people with the link or code can open one.

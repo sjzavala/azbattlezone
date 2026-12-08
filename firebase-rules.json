@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[A-Z2-9]{6}$/)",
+        ".write": "$room.matches(/^[A-Z2-9]{6}$/)",
+        "meta": {
+          ".validate": "newData.hasChildren(['kind', 'title']) && (!newData.child('src').exists() || newData.child('src').val().length < 600000)"
+        },
+        "strokes": {
+          "$stroke": {
+            ".validate": "newData.hasChildren(['tool', 'color', 'size', 'pts'])"
+          }
+        },
+        "live": {
+          "$client": { ".validate": "newData.hasChildren(['tool', 'pts'])" }
+        },
+        "people": {
+          "$client": { ".validate": "newData.hasChildren(['name'])" }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=0281868">
+  <link rel="stylesheet" href="css/style.css?v=room1">
 </head>
 <body>
   <header class="topbar">
@@ -110,7 +110,39 @@
       <div id="layout-board" class="layout-board">
         <div class="lb-bar">
           <h3 id="lb-title">Blank field</h3>
-          <a id="lb-link" class="lb-link" target="_blank" rel="noopener" hidden>View 3D on GunzUp ↗</a>
+          <div class="lb-bar-right">
+            <a id="lb-link" class="lb-link" target="_blank" rel="noopener" hidden>View 3D on GunzUp ↗</a>
+            <button id="room-open" class="room-btn" aria-controls="room-panel">👥 Live room</button>
+          </div>
+        </div>
+        <div id="room-panel" class="room-panel" hidden>
+          <div id="room-setup" hidden>
+            <b>Live rooms aren't switched on yet.</b>
+            <p class="muted">A coach needs to connect the free Firebase database once. Steps are in the README under "Live rooms".</p>
+          </div>
+          <div id="room-lobby">
+            <p class="muted">Draw together in real time. Everyone in the room sees the same layout and every line as it's drawn.</p>
+            <div class="room-row">
+              <input id="room-name" maxlength="20" placeholder="Your name" aria-label="Your name">
+              <button id="room-create" class="primary">Start a room</button>
+            </div>
+            <div class="room-row">
+              <input id="room-code" maxlength="6" placeholder="Room code" aria-label="Room code" autocapitalize="characters">
+              <button id="room-join">Join</button>
+            </div>
+          </div>
+          <div id="room-active" hidden>
+            <div class="room-row">
+              <span class="room-code">Room <b id="room-code-show"></b></span>
+              <span id="room-people" class="room-people"></span>
+            </div>
+            <div class="room-row">
+              <button id="room-copy" class="primary">Invite link</button>
+              <button id="room-leave">Leave room</button>
+            </div>
+            <p class="muted small">Undo removes your own last line. Clear and switching layouts affect everyone.</p>
+          </div>
+          <p id="room-msg" class="room-msg" aria-live="polite"></p>
         </div>
         <div id="lb-tools" class="lb-tools">
           <div class="lb-group">
@@ -171,7 +203,8 @@
     <p><span id="footer-name">AZ Battlezone</span> · Play hard, play safe, masks on.</p>
   </footer>
 
-  <script src="js/app.js?v=0281868"></script>
-  <script src="js/layouts.js?v=0281868"></script>
+  <script src="js/app.js?v=room1"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/layouts.js?v=room1"></script>
 </body>
 </html>
