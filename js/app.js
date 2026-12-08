@@ -184,6 +184,24 @@ function renderRoster(sort = rosterSort) {
     ? `<h3 class="subhead">Pending / joining</h3><div class="card-grid">${pending.map(playerCard).join("")}</div>` : "";
 }
 
+/* ---------- Sponsors ---------- */
+function renderSponsors(list) {
+  const logo = s => s.wordmark
+    ? `<span class="wordmark"><img src="${esc(s.logo)}" alt="">${esc(s.name)}</span>`
+    : `<img src="${esc(s.logo)}" alt="${esc(s.name)}">`;
+  $("#sponsor-grid").innerHTML = list.map(s => `
+    <a class="sponsor" href="${esc(s.url)}" target="_blank" rel="noopener sponsored">
+      <div class="sponsor-logo">${logo(s)}</div>
+      <div class="sponsor-body">
+        <h3>${esc(s.name)}</h3>
+        <p class="muted">${esc(s.blurb || "")}</p>
+        <span class="sponsor-cta">${esc(s.cta || "Visit")} ↗${s.note ? `<small>${esc(s.note)}</small>` : ""}</span>
+      </div>
+    </a>`).join("");
+  $("#footer-sponsors").innerHTML = list.length ? `<span>Sponsored by</span>` + list.map(s =>
+    `<a href="${esc(s.url)}" target="_blank" rel="noopener sponsored" title="${esc(s.name)}">${logo(s)}</a>`).join("") : "";
+}
+
 /* ---------- Playbook, gear, links ---------- */
 function renderCallouts(c) {
   if (!c) { $("#callouts").hidden = true; return; }
@@ -299,7 +317,7 @@ setTimeout(() => document.documentElement.classList.add("anim-done"), 2500);
   if (!("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) {
-      e.target.querySelectorAll(".card, .event, .news, .callout, .line-card, .checklist li, details").forEach((c, i) => c.style.setProperty("--i", i));
+      e.target.querySelectorAll(".card, .event, .news, .callout, .line-card, .checklist li, details, .sponsor").forEach((c, i) => c.style.setProperty("--i", i));
       e.target.classList.add("in"); io.unobserve(e.target);
     }
   }), { rootMargin: "0px 0px -8% 0px" });
@@ -314,7 +332,8 @@ setTimeout(() => document.documentElement.classList.add("anim-done"), 2500);
     run("events", ev => { allEvents = ev; renderEvents(); renderNextEvent(); }),
     run("announcements", renderNews),
     run("roster", r => { roster = r; renderRoster(); }),
-    run("resources", renderResources)
+    run("resources", renderResources),
+    run("sponsors", renderSponsors)
   ]);
   if (roster.length) renderRoster(); // re-render once position names are loaded
 })();

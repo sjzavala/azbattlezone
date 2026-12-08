@@ -1,0 +1,25 @@
+[
+  {
+    "name": "G.I. Sportz",
+    "url": "https://shop.gisportz.com/",
+    "logo": "img/sponsors/gi-sportz.png",
+    "blurb": "Paintballs, markers and gear.",
+    "cta": "Shop G.I. Sportz"
+  },
+  {
+    "name": "AZ Battle Zone",
+    "url": "https://www.azbattlezone.com/",
+    "logo": "img/sponsors/battlezone-icon.png",
+    "wordmark": true,
+    "blurb": "Paintball, airsoft and gel blasters in Phoenix.",
+    "cta": "Visit the park"
+  },
+  {
+    "name": "CRBN",
+    "url": "https://teams.crbnpaintball.com/az-battlezone/custom/",
+    "logo": "img/sponsors/crbn.webp",
+    "blurb": "Our team's custom CRBN gear store.",
+    "cta": "Team store",
+    "note": "Team member login"
+  }
+]
