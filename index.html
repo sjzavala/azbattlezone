@@ -8,11 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3431a75">
+  <link rel="icon" type="image/png" href="img/brand/bz-logo.png">
+  <link rel="apple-touch-icon" href="img/brand/bz-logo.png">
+  <link rel="stylesheet" href="css/style.css?v=col3">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top"><span class="splat" aria-hidden="true"></span><span id="brand-name">AZ Battlezone</span></a>
+    <a class="brand" href="#top"><span class="logo-patch sm"><img src="img/brand/bz-logo.png" alt="AZ Battlezone logo"></span><span id="brand-name">AZ Battlezone</span></a>
     <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav">
       <a href="#schedule">Schedule</a>
@@ -32,7 +34,10 @@
     <section class="hero">
       <div class="hero-inner">
         <div class="shot" aria-hidden="true"><span class="ball"></span><svg class="big-splat" id="big-splat" viewBox="-100 -100 200 200"></svg></div>
-        <p class="eyebrow">Arizona Paintball</p>
+        <div class="hero-badge-row">
+          <span class="logo-patch lg"><img src="img/brand/bz-logo.png" alt="AZ Battlezone logo"></span>
+          <p class="eyebrow">Arizona Paintball</p>
+        </div>
         <h1 id="team-name">AZ Battlezone</h1>
         <p id="tagline" class="tagline"></p>
         <div class="hero-grid">
@@ -198,13 +203,18 @@
     </section>
   </main>
 
+  <div class="expand-all">
+    <button type="button" data-all="open">Open all sections</button>
+    <button type="button" data-all="close">Close all</button>
+  </div>
+
   <footer class="footer">
     <div id="footer-sponsors" class="footer-sponsors"></div>
     <p><span id="footer-name">AZ Battlezone</span> · Play hard, play safe, masks on.</p>
   </footer>
 
-  <script src="js/app.js?v=3431a75"></script>
+  <script src="js/app.js?v=col3"></script>
   <script src="js/firebase-config.js"></script>
-  <script src="js/layouts.js?v=3431a75"></script>
+  <script src="js/layouts.js?v=col3"></script>
 </body>
 </html>

@@ -324,6 +324,91 @@ setTimeout(() => document.documentElement.classList.add("anim-done"), 2500);
   document.querySelectorAll(".section, .hero-grid").forEach(el => { el.classList.add("reveal"); io.observe(el); });
 })();
 
+/* ---------- Collapsible sections ---------- */
+const Sections = (() => {
+  const KEY = "azbz-open";
+  let openSet;
+  try { openSet = new Set(JSON.parse(localStorage.getItem(KEY))); } catch {}
+  if (!openSet || !localStorage.getItem(KEY)) openSet = new Set(["schedule"]);
+  const persist = () => localStorage.setItem(KEY, JSON.stringify([...openSet]));
+  const all = [...document.querySelectorAll("main > .section")];
+
+  all.forEach(sec => {
+    let head = sec.querySelector(":scope > .section-head");
+    const h2 = head ? head.querySelector("h2") : sec.querySelector(":scope > h2");
+    if (!head) { head = document.createElement("div"); head.className = "section-head"; sec.insertBefore(head, h2); head.appendChild(h2); }
+    // Move everything after the header into an animated body wrapper.
+    const body = document.createElement("div"); body.className = "section-body"; body.id = sec.id + "-panel";
+    const inner = document.createElement("div"); inner.className = "section-inner";
+    body.appendChild(inner);
+    [...sec.children].filter(el => el !== head).forEach(el => inner.appendChild(el));
+    sec.appendChild(body);
+    // Turn the title into a toggle button with a summary line + chevron.
+    const btn = document.createElement("button");
+    btn.className = "sec-toggle"; btn.type = "button"; btn.setAttribute("aria-controls", body.id);
+    btn.append(...h2.childNodes);
+    btn.insertAdjacentHTML("beforeend", `<span class="section-sum"></span><span class="chev" aria-hidden="true"></span>`);
+    h2.appendChild(btn);
+    head.classList.add("sec-head");
+    head.addEventListener("click", e => {
+      if (e.target.closest("button, input, a, label, select") && !e.target.closest(".sec-toggle")) return;
+      toggle(sec);
+    });
+    set(sec, openSet.has(sec.id), false);
+  });
+
+  function set(sec, open, animate = true) {
+    const inner = sec.querySelector(".section-inner");
+    if (animate) {
+      sec.classList.add("animating");
+      clearTimeout(sec._t); sec._t = setTimeout(() => sec.classList.remove("animating"), 420);
+    }
+    sec.classList.toggle("open", open);
+    sec.querySelector(".sec-toggle").setAttribute("aria-expanded", open);
+    inner.inert = !open;
+    open ? openSet.add(sec.id) : openSet.delete(sec.id);
+    persist();
+    if (open) window.dispatchEvent(new Event("resize"));   // let the layout board size itself
+  }
+  const toggle = sec => set(sec, !sec.classList.contains("open"));
+  const openById = id => { const s = document.getElementById(id); if (s && s.classList.contains("section") && !s.classList.contains("open")) set(s, true); };
+
+  // Nav links, quick tiles, and any in-page link open their section first.
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const id = a.getAttribute("href").slice(1); if (!id) return;
+    const target = document.getElementById(id); if (!target) return;
+    const sec = target.closest(".section"); if (sec) openById(sec.id);
+  });
+  // Deep links (#layouts, ?room=...) open on arrival.
+  const fromUrl = new URLSearchParams(location.search).get("room") ? "layouts" : location.hash.slice(1);
+  if (fromUrl) { const t = document.getElementById(fromUrl); const sec = t && t.closest(".section"); if (sec) { set(sec, true, false); requestAnimationFrame(() => sec.scrollIntoView()); } }
+
+  const setAll = open => all.forEach(s => set(s, open));
+  return { openById, setAll, summarize: (id, text) => { const el = document.querySelector(`#${id} .section-sum`); if (el) el.textContent = text; } };
+})();
+
+document.querySelectorAll(".expand-all [data-all]").forEach(b => b.addEventListener("click", () => Sections.setAll(b.dataset.all === "open")));
+
+function updateSummaries() {
+  const S = Sections.summarize, t = today();
+  const next = allEvents.filter(e => parseDate(e.endDate || e.date) >= t).sort((a, b) => parseDate(a.date) - parseDate(b.date));
+  S("schedule", next.length ? `Next: ${next[0].title} · ${fmtLong(parseDate(next[0].date))} · ${next.length} upcoming` : "Nothing scheduled yet");
+  const newsEls = document.querySelectorAll("#news-list .news h3");
+  S("news", newsEls.length ? `Latest: ${newsEls[0].textContent}` : "No news yet");
+  const active = roster.filter(p => p.status !== "pending").length;
+  S("roster", `${active} players · ${lines.length} lines${roster.length - active ? ` · ${roster.length - active} pending` : ""}`);
+  S("coaches", `${document.querySelectorAll("#coach-grid .card").length} coaches`);
+  S("playbook", `${document.querySelectorAll(".callout").length} callouts · drill library`);
+  S("layouts", "Draw plays on field layouts · live rooms");
+  const gear = document.querySelectorAll("#gear-list input"), packed = [...gear].filter(i => i.checked).length;
+  S("gear", `${packed} of ${gear.length} packed`);
+  S("links", [...document.querySelectorAll("#link-grid h3")].map(h => h.textContent).join(" · "));
+  S("sponsors", [...document.querySelectorAll(".sponsor h3")].map(h => h.textContent).join(" · "));
+  S("contact", "About us · home field · get in touch");
+}
+document.addEventListener("change", e => { if (e.target.closest("#gear-list")) updateSummaries(); });
+
 /* ---------- Boot ---------- */
 (async () => {
   const run = async (name, fn) => { try { fn(await load(name)); } catch (err) { console.error(err); } };
@@ -336,4 +421,5 @@ setTimeout(() => document.documentElement.classList.add("anim-done"), 2500);
     run("sponsors", renderSponsors)
   ]);
   if (roster.length) renderRoster(); // re-render once position names are loaded
+  updateSummaries();
 })();
