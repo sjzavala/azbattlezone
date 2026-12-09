@@ -118,27 +118,41 @@ function renderNews(items) {
 }
 
 /* ---------- Roster ---------- */
-let roster = [], posNames = {}, lines = [], lineFilter = "", divFilter = "", rosterSort = "rank";
+let roster = [], posNames = {}, lines = [], lineFilter = "", divFilter = "", rosterSort = "rank", sortDir = 1;
+let posFilter = new Set(), useAlt = true, rosterView = localStorage.getItem("azbz-roster-view") || "cards";
 const posLabel = p => {
   if (!p) return "";
   return String(p).replace(/#/g, "").split(/\s*(or|\/)\s*/).map(x => posNames[x] || x).join(" ").replace(/\s+\/\s+/g, "/");
 };
 const fmtPos = p => { const s = posLabel(p); return /^\d/.test(s) ? "Pos " + s : s; };
+// "5 or 4" -> [5,4]; "Any" -> all five
+const posNums = v => /any/i.test(v || "") ? [1, 2, 3, 4, 5] : (String(v || "").match(/[1-5]/g) || []).map(Number);
+const isActive = p => p.status !== "pending";
+const onLine = p => !lineFilter || (p.line || "").toLowerCase() === lineFilter.toLowerCase();
+const onDiv = p => divFilter === "" || p.classification === divFilter;
+// 0 = no match, 2 = primary match, 1 = alt-only match
+const posMatch = p => {
+  if (!posFilter.size) return 2;
+  if (posNums(p.primary).some(n => posFilter.has(n))) return 2;
+  return useAlt && posNums(p.secondary).some(n => posFilter.has(n)) ? 1 : 0;
+};
+const divBadge = (d, cls = "") => d
+  ? `<span class="div-badge d${esc(d)} ${cls}" title="Division ${esc(d)}"><small>DIV</small>${esc(d)}</span>`
+  : `<span class="div-badge none ${cls}" title="No division yet"><small>DIV</small>–</span>`;
 
 function playerCard(p) {
-  const initials = p.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const pos = [p.primary && fmtPos(p.primary), p.secondary && fmtPos(p.secondary)].filter(Boolean);
-  const stats = [p.classification && `D${p.classification}`, p.points != null && `${p.points} pts`].filter(Boolean);
-  return `<div class="card player">
+  const alt = posMatch(p) === 1;
+  return `<div class="card player${alt ? " alt-match" : ""}">
     ${p.number ? `<span class="num">${esc(p.number)}</span>` : ""}
-    ${p.photo ? `<img class="avatar" src="${esc(p.photo)}" alt="">` : `<div class="avatar">${esc(initials)}</div>`}
+    ${p.photo ? `<img class="avatar" src="${esc(p.photo)}" alt="">` : divBadge(p.classification, "avatar")}
     ${p.captain ? `<p class="captain">Captain</p>` : ""}
     ${lineBadge(p.line)}
     <h3>${esc(p.name)}</h3>
     <p class="muted">${p.number ? "#" + esc(p.number) : "No number yet"}</p>
     ${pos[0] ? `<p class="pos">${esc(pos[0])}</p>` : ""}
     ${pos[1] ? `<p class="pos2"><span>Alt</span> ${esc(pos[1])}</p>` : ""}
-    ${stats.length ? `<p class="stats">${stats.map(s => `<span>${esc(s)}</span>`).join("")}</p>` : ""}
+    <p class="stats">${p.photo && p.classification ? `<span>D${esc(p.classification)}</span>` : ""}${p.points != null ? `<span>${esc(p.points)} pts</span>` : ""}${alt ? `<span class="alt-tag">Alt match</span>` : ""}</p>
   </div>`;
 }
 
@@ -149,8 +163,8 @@ function lineBadge(name) {
 
 function renderLines() {
   if (!lines.length) return;
-  const count = n => roster.filter(p => p.status !== "pending" && (p.line || "").toLowerCase() === n.toLowerCase()).length;
-  $("#line-cards").innerHTML = `<button class="line-card ${!lineFilter ? "active" : ""}" data-line=""><b>All players</b><small>${roster.filter(p => p.status !== "pending").length} players</small></button>` +
+  const count = n => roster.filter(p => isActive(p) && (p.line || "").toLowerCase() === n.toLowerCase()).length;
+  $("#line-cards").innerHTML = `<button class="line-card ${!lineFilter ? "active" : ""}" data-line=""><b>All players</b><small>${roster.filter(isActive).length} players</small></button>` +
     lines.map(l => { const c = count(l.name); return `
     <button class="line-card ${lineFilter === l.name ? "active" : ""}" data-line="${esc(l.name)}" style="--line:${esc(l.color)}">
       <span class="line-div">${esc(l.division)}</span><b>${esc(l.name)}</b><small>${c ? c + " players" : "Roster coming soon"}</small>
@@ -159,7 +173,7 @@ function renderLines() {
 }
 
 function renderDivFilter() {
-  const base = roster.filter(p => p.status !== "pending" && (!lineFilter || (p.line || "").toLowerCase() === lineFilter.toLowerCase()));
+  const base = roster.filter(p => isActive(p) && onLine(p));
   const divs = [...new Set(roster.filter(p => p.classification).map(p => p.classification))].sort((a, b) => a - b);
   if (!divs.length) { $("#div-filter").innerHTML = ""; return; }
   const chip = (val, label, n) => `<button class="chip ${String(divFilter) === String(val) ? "active" : ""}" data-div="${val}" aria-pressed="${String(divFilter) === String(val)}">${label}<span>${n}</span></button>`;
@@ -170,18 +184,97 @@ function renderDivFilter() {
   }));
 }
 
-function renderRoster(sort = rosterSort) {
-  rosterSort = sort;
+function renderPosFilter() {
+  const base = roster.filter(p => isActive(p) && onLine(p) && onDiv(p));
+  const n = k => base.filter(p => posNums(p.primary).includes(k) || (useAlt && posNums(p.secondary).includes(k))).length;
+  const chip = k => `<button class="chip pos-chip ${posFilter.has(k) ? "active" : ""}" data-pos="${k}" aria-pressed="${posFilter.has(k)}"><i>${k}</i>${esc(posNames[k] || "Pos " + k)}<span>${n(k)}</span></button>`;
+  $("#pos-filter").innerHTML = `<span class="chips-label">Position</span>` +
+    `<button class="chip ${!posFilter.size ? "active" : ""}" data-pos="" aria-pressed="${!posFilter.size}">All</button>` +
+    [1, 2, 3, 4, 5].map(chip).join("") +
+    `<label class="alt-toggle"><input type="checkbox" ${useAlt ? "checked" : ""}> Include alt position</label>`;
+  $("#pos-filter").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const k = Number(b.dataset.pos);
+    if (!k) posFilter.clear(); else posFilter.has(k) ? posFilter.delete(k) : posFilter.add(k);
+    renderRoster();
+  }));
+  $("#pos-filter input").addEventListener("change", e => { useAlt = e.target.checked; renderRoster(); });
+}
+
+const numKey = n => n === "" || n == null ? Infinity : Number(n) + (n.length > 1 && n.startsWith("0") ? -0.5 / n.length : 0);
+const SORTS = {
+  rank: (a, b) => (b.points ?? -1) - (a.points ?? -1),
+  number: (a, b) => numKey(a.number) - numKey(b.number),
+  name: (a, b) => a.name.localeCompare(b.name),
+  div: (a, b) => (b.classification ?? -1) - (a.classification ?? -1) || SORTS.rank(a, b),
+  primary: (a, b) => (posNums(a.primary)[0] ?? 9) - (posNums(b.primary)[0] ?? 9) || SORTS.rank(a, b),
+  secondary: (a, b) => (posNums(a.secondary)[0] ?? 9) - (posNums(b.secondary)[0] ?? 9) || SORTS.rank(a, b),
+  line: (a, b) => (a.line || "~").localeCompare(b.line || "~") || SORTS.rank(a, b),
+};
+
+function filteredRoster() {
+  const list = roster.filter(p => isActive(p) && onLine(p) && onDiv(p) && posMatch(p));
+  list.sort((a, b) => SORTS[rosterSort](a, b) * sortDir);
+  return list;
+}
+
+function posCell(v, primary) {
+  const nums = posNums(v);
+  if (!v) return `<span class="muted">–</span>`;
+  if (/any/i.test(v)) return `<span class="pos-pill any">Any</span>`;
+  return nums.map(k => `<span class="pos-pill p${k} ${posFilter.has(k) ? "hit" : ""}" title="${esc(posNames[k] || "")}"><b>${k}</b>${esc(posNames[k] || "")}</span>`).join("");
+}
+
+function rosterTable(list) {
+  const cols = [["number", "#"], ["name", "Player"], ["div", "Div"], ["rank", "Points"], ["primary", "Primary"], ["secondary", "Alt"], ["line", "Line"]];
+  const th = ([k, label]) => `<th><button data-sort="${k}" class="${rosterSort === k ? "on" : ""}">${label}${rosterSort === k ? `<i>${sortDir > 0 ? "▾" : "▴"}</i>` : ""}</button></th>`;
+  return `<div class="roster-table-wrap"><table class="roster-table"><thead><tr>${cols.map(th).join("")}</tr></thead><tbody>${list.map(p => {
+    const l = lines.find(x => x.name.toLowerCase() === String(p.line || "").toLowerCase());
+    return `<tr class="${posMatch(p) === 1 ? "alt-match" : ""}">
+      <td class="t-num">${p.number ? esc(p.number) : "–"}</td>
+      <td class="t-name">${esc(p.name)}${p.captain ? ` <span class="cap">C</span>` : ""}</td>
+      <td>${divBadge(p.classification, "sm")}</td>
+      <td class="t-pts">${p.points != null ? esc(p.points) : "–"}</td>
+      <td>${posCell(p.primary, true)}</td>
+      <td class="t-alt">${posCell(p.secondary)}</td>
+      <td>${l ? `<span class="line-dot" style="--line:${esc(l.color)}">${esc(l.name)}</span>` : `<span class="muted">–</span>`}</td>
+    </tr>`; }).join("")}</tbody></table></div>`;
+}
+
+function renderRoster(sort) {
+  if (sort) { rosterSort = sort; sortDir = 1; }
   renderLines();
   renderDivFilter();
-  const active = roster.filter(p => p.status !== "pending" && (!lineFilter || (p.line || "").toLowerCase() === lineFilter.toLowerCase()) && (divFilter === "" || p.classification === divFilter));
-  const pending = roster.filter(p => p.status === "pending");
-  const num = n => n === "" ? Infinity : Number(n) + (n.length > 1 && n.startsWith("0") ? -0.5 / n.length : 0);
-  active.sort(sort === "number" ? (a, b) => num(a.number) - num(b.number) : (a, b) => (b.points ?? -1) - (a.points ?? -1));
+  renderPosFilter();
+  const active = filteredRoster();
+  const pending = roster.filter(p => !isActive(p));
+  document.querySelectorAll("#roster-sort button").forEach(b => b.setAttribute("aria-selected", b.dataset.sort === rosterSort));
+  document.querySelectorAll("#roster-view button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === rosterView));
   $("#roster-count").textContent = `${active.length} players`;
-  $("#roster-grid").innerHTML = active.map(playerCard).join("") || `<p class="empty">${lineFilter && !roster.some(p => (p.line || "").toLowerCase() === lineFilter.toLowerCase()) ? `The ${esc(lineFilter)} line roster hasn't been set yet.` : "No players match these filters."}</p>`;
+  $("#roster-export").innerHTML = `⤓ Export${active.length !== roster.filter(isActive).length ? ` ${active.length} shown` : ""} (CSV)`;
+  const empty = `<p class="empty">${lineFilter && !roster.some(p => (p.line || "").toLowerCase() === lineFilter.toLowerCase()) ? `The ${esc(lineFilter)} line roster hasn't been set yet.` : "No players match these filters."}</p>`;
+  const grid = $("#roster-grid");
+  grid.className = rosterView === "grid" ? "roster-grid-view" : "card-grid";
+  grid.innerHTML = !active.length ? empty : rosterView === "grid" ? rosterTable(active) : active.map(playerCard).join("");
+  grid.querySelectorAll("th button").forEach(b => b.addEventListener("click", () => {
+    if (rosterSort === b.dataset.sort) sortDir *= -1; else { rosterSort = b.dataset.sort; sortDir = 1; }
+    renderRoster();
+  }));
   $("#roster-pending").innerHTML = pending.length
     ? `<h3 class="subhead">Pending / joining</h3><div class="card-grid">${pending.map(playerCard).join("")}</div>` : "";
+}
+
+function exportRoster() {
+  const list = filteredRoster();
+  const rows = [["Number", "Name", "Division", "Points", "Primary position", "Alt position", "Line", "Captain"]].concat(
+    list.map(p => [p.number, p.name, p.classification ? "D" + p.classification : "", p.points ?? "", posLabel(p.primary), posLabel(p.secondary), p.line || "", p.captain ? "Yes" : ""]));
+  const csv = rows.map(r => r.map(v => { v = String(v ?? ""); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  const tag = [lineFilter, divFilter !== "" && "D" + divFilter, posFilter.size && "pos-" + [...posFilter].sort().join("")].filter(Boolean).join("-");
+  const d = new Date(), ymd = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  a.download = `azbz-roster${tag ? "-" + tag.toLowerCase() : ""}-${ymd}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 /* ---------- Sponsors ---------- */
@@ -245,10 +338,11 @@ function renderResources(r) {
 }
 
 /* ---------- UI ---------- */
-document.querySelectorAll("#roster-sort button").forEach(btn => btn.addEventListener("click", () => {
-  document.querySelectorAll("#roster-sort button").forEach(b => b.setAttribute("aria-selected", b === btn));
-  renderRoster(btn.dataset.sort);
+document.querySelectorAll("#roster-sort button").forEach(btn => btn.addEventListener("click", () => renderRoster(btn.dataset.sort)));
+document.querySelectorAll("#roster-view button").forEach(btn => btn.addEventListener("click", () => {
+  rosterView = btn.dataset.view; localStorage.setItem("azbz-roster-view", rosterView); renderRoster();
 }));
+$("#roster-export").addEventListener("click", exportRoster);
 document.querySelectorAll("#schedule .tabs button").forEach(btn => btn.addEventListener("click", () => {
   document.querySelectorAll("#schedule .tabs button").forEach(b => b.setAttribute("aria-selected", b === btn));
   renderEvents(btn.dataset.view);
