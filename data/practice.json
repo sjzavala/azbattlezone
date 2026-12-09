@@ -1,0 +1,44 @@
+{
+  "_note": "Sunday practice plan. Times are 24-hour HH:MM. Edit freely; the timeline redraws itself.",
+  "title": "Sunday Practice",
+  "badge": "Mandatory",
+  "day": "Every Sunday",
+  "doorsOpen": "07:00",
+  "ends": "12:00",
+  "windows": [
+    { "group": "D3/D4", "arrive": "07:15", "start": "07:45", "end": "09:45", "color": "#4fc3ff" },
+    { "group": "D5/D6", "arrive": "09:15", "start": "10:00", "end": "12:00", "color": "#b6f23a" }
+  ],
+  "transition": {
+    "start": "09:45",
+    "end": "10:00",
+    "points": [
+      "D3/D4 teams clear the field and their equipment.",
+      "D5/D6 teams bring out their equipment and pooled paint.",
+      "Plenty of time for one group to break down while the other sets up."
+    ]
+  },
+  "logistics": [
+    "Each division pools its own paint. Bring extra paint out to the pits.",
+    "Be stretched and ready to go by start time.",
+    "Each team stays on the field for its entire two-hour window.",
+    "Have everything ready before start time.",
+    "All bunkers are blown up and the field is ready before start time."
+  ],
+  "logisticsWhy": "This cuts out unnecessary trips off the field and maximizes actual practice time. Two hours per window is plenty of time to get real work done.",
+  "expectations": [
+    { "title": "No messing around", "text": "Windows are for productive training and reps. No hanging out during your window. Wasting field time will not be tolerated." },
+    { "title": "Be prepared", "text": "Coaches have practice plans, drills and team assignments ready before the window begins." },
+    { "title": "Stay on the field", "text": "Teams remain on the field for their complete window." },
+    { "title": "Pool your paint", "text": "Bring paint out to the field organized, so no one has to leave the field for paint or gear." },
+    { "title": "Use the full two hours", "text": "Keep players organized and engaged: drills, communication, breakouts and live scenarios." },
+    { "title": "Stay on schedule", "text": "Respect your window and the transition period." },
+    { "title": "Lead by example", "text": "Coaches are responsible for discipline, organization and a productive practice environment." }
+  ],
+  "finalThoughts": [
+    "The goal is to give every team dedicated, productive field time. D5/D6 teams are welcome to come out early and watch.",
+    "This structure makes practice more serious, and that's the point. It's the same format used in college hockey: a dedicated window builds a dedicated environment.",
+    "We're changing the culture for the better and building a competitive team. Lower-division players get used to the workload, so the jump to higher divisions is easier."
+  ],
+  "motto": "This is a program that builds players."
+}

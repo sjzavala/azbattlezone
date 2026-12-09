@@ -209,20 +209,143 @@
     paint(c.getContext("2d"), w, h);
     return new Promise(r => c.toBlob(r, "image/png"));
   }
-  const fileName = () => `${layoutTitle.replace(/\W+/g, "-").toLowerCase()}-play.png`;
-  $("#lb-download").addEventListener("click", async () => {
-    const url = URL.createObjectURL(await exportBlob());
-    const a = Object.assign(document.createElement("a"), { href: url, download: fileName() });
-    a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-  const shareBtn = $("#lb-share");
-  if (navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] })) {
-    shareBtn.hidden = false;
-    shareBtn.addEventListener("click", async () => {
-      const file = new File([await exportBlob()], fileName(), { type: "image/png" });
+  const slug = () => layoutTitle.replace(/\W+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "play";
+  const download = (blob, name) => {
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+  const today = () => new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+  /* ---------- export menu ---------- */
+  const menu = $("#lb-export-menu"), menuBtn = $("#lb-export-btn");
+  const setMenu = open => { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); };
+  menuBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(menu.hidden); });
+  document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest(".lb-export")) setMenu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+  const canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] }));
+  menu.querySelector('[data-exp="share"]').hidden = !canShareFiles;
+
+  menu.addEventListener("click", async e => {
+    const b = e.target.closest("[data-exp]"); if (!b) return;
+    setMenu(false);
+    const kind = b.dataset.exp;
+    if (kind === "png") download(await exportBlob(), `${slug()}-play.png`);
+    else if (kind === "share") {
+      const file = new File([await exportBlob()], `${slug()}-play.png`, { type: "image/png" });
       try { await navigator.share({ files: [file], title: layoutTitle }); } catch {}
-    });
+    }
+    else if (kind === "file") exportPlayFile();
+    else if (kind === "sheet") openPlaySheet();
+    else if (kind === "open") $("#lb-import").click();
+  });
+
+  function exportPlayFile() {
+    const data = {
+      app: "azbz-play", v: 1, saved: new Date().toISOString(),
+      layout: { title: layoutTitle, link: layoutUrl || "", src: layoutSrc || "" },
+      strokes: strokes.map(clean)
+    };
+    download(new Blob([JSON.stringify(data)], { type: "application/json" }), `${slug()}-play.json`);
   }
+
+  function openPlaySheet() {
+    const win = window.open("", "_blank");          // open now (inside the click) so pop-up blockers allow it
+    if (!win) { alert("Your browser blocked the play sheet. Allow pop-ups for this site and try again."); return; }
+    const w = bg ? Math.min(bg.naturalWidth, 2000) : 1600, h = Math.round(w / aspect);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    paint(c.getContext("2d"), w, h);
+    const img = c.toDataURL("image/png");
+    const team = (document.querySelector("#brand-name")?.textContent || "AZ Battlezone").trim();
+    const logo = new URL("img/brand/bz-logo.png", location.href).href;
+    const portrait = aspect < 1;
+    win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(layoutTitle)} · Play sheet</title>
+<style>
+  @page { size: ${portrait ? "portrait" : "landscape"}; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #111; background: #e9eaec; }
+  .bar { position: sticky; top: 0; display: flex; gap: .6rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .7rem; background: #111; color: #fff; font-size: .9rem; }
+  .bar button { font: 700 .95rem system-ui, sans-serif; padding: .55rem 1.1rem; border-radius: 999px; border: 0; background: #ff5a1f; color: #111; cursor: pointer; }
+  .bar span { opacity: .7; }
+  .sheet { background: #fff; max-width: 1100px; margin: 1.2rem auto; padding: 1.4rem 1.6rem; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+  header { display: flex; align-items: center; gap: 1rem; border-bottom: 3px solid #ff5a1f; padding-bottom: .8rem; margin-bottom: 1rem; }
+  header img { height: 54px; }
+  header .t { flex: 1; }
+  header small { display: block; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: .7rem; color: #ff5a1f; }
+  h1 { margin: .1rem 0 0; font-size: 1.7rem; line-height: 1.15; outline: none; }
+  h1:empty::before { content: "Play name"; color: #aaa; }
+  .meta { text-align: right; font-size: .8rem; color: #555; }
+  .field { width: 100%; border-radius: 6px; display: block; border: 1px solid #ccc; }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.2rem; margin-top: 1rem; }
+  h2 { font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; color: #666; margin: 0 0 .4rem; }
+  .notes { min-height: 7.5rem; border: 1px solid #ccc; border-radius: 6px; padding: .5rem .7rem; outline: none; white-space: pre-wrap;
+    background: repeating-linear-gradient(transparent 0 1.45rem, #e6e6e6 1.45rem calc(1.45rem + 1px)); line-height: 1.45rem; }
+  .notes:empty::before { content: "Tap to add notes: who goes where, the call, timing…"; color: #aaa; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  td { border-bottom: 1px solid #e3e3e3; padding: .3rem .2rem; }
+  td:first-child { width: 2rem; font-weight: 800; color: #ff5a1f; }
+  td:last-child { width: 45%; border-bottom: 1px solid #bbb; }
+  footer { margin-top: 1rem; font-size: .72rem; color: #888; display: flex; justify-content: space-between; }
+  @media print { body { background: #fff; } .bar { display: none; } .field { width: auto; max-width: 100%; max-height: ${portrait ? "150mm" : "112mm"}; margin: 0 auto; } .cols, header { break-inside: avoid; } .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0; border-radius: 0; } [contenteditable] { border-color: #bbb; } }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } .sheet { margin: 0; border-radius: 0; padding: 1rem; } }
+</style></head><body>
+<div class="bar"><span>Tap the play name and notes to edit, then</span><button onclick="print()">Print / Save as PDF</button></div>
+<main class="sheet">
+  <header><img src="${esc(logo)}" alt=""><div class="t"><small>${esc(team)} · Play sheet</small><h1 contenteditable="true" spellcheck="false"></h1></div>
+    <div class="meta"><b>${esc(layoutTitle)}</b><br>${esc(today())}</div></header>
+  <img class="field" src="${img}" alt="Play drawn on ${esc(layoutTitle)}">
+  <div class="cols">
+    <div><h2>Notes</h2><div class="notes" contenteditable="true"></div></div>
+    <div><h2>Assignments</h2><table>${["Snake Attacker", "Snake Support", "Home", "Dorito Support", "Dorito Attacker"].map((p, i) => `<tr><td>${i + 1}</td><td>${p}</td><td contenteditable="true"></td></tr>`).join("")}</table></div>
+  </div>
+  <footer><span>${esc(team)} team hub</span><span>${layoutUrl ? esc(layoutUrl) : ""}</span></footer>
+</main>
+<script>document.querySelector("h1").focus();<\/script>
+</body></html>`);
+    win.document.close();
+  }
+
+  /* ---------- open a play file ---------- */
+  $("#lb-import").addEventListener("change", async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    let d; try { d = JSON.parse(await f.text()); } catch { d = null; }
+    if (!d || d.app !== "azbz-play" || !Array.isArray(d.strokes)) { alert("That file isn't an AZ Battlezone play file."); return; }
+    const okStroke = s => s && ["pen", "arrow", "dot"].includes(s.tool) && typeof s.color === "string" && /^#[0-9a-f]{3,8}$/i.test(s.color)
+      && typeof s.size === "number" && Array.isArray(s.pts) && s.pts.length && s.pts.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));
+    const list = d.strokes.filter(okStroke).map(s => clean({ ...s, label: typeof s.label === "string" ? s.label.slice(0, 2) : "" }));
+    const L = d.layout || {}, raw = typeof L.src === "string" ? L.src : "";
+    const src = /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(raw) || /^img\/[\w\-./]+$/.test(raw) ? raw : "";   // only images, never outside links
+    const title = String(L.title || "Imported play").slice(0, 80);
+    const link = /^https:\/\//.test(L.link || "") ? String(L.link) : "";
+    const img = src ? await loadImg(src).catch(() => null) : null;
+
+    if (room) {
+      if (!confirm(`Load "${title}" for everyone in room ${room.code}? This replaces the drawings on the board.`)) return;
+      layoutSrc = img ? src : ""; layoutTitle = title; layoutUrl = link;
+      try {
+        await room.api.set(room.api.child(room.base, "meta"), await metaForCurrent());
+        await room.api.set(room.strokesRef, null);
+        room.myKeys = [];
+        for (const s of list) { const r = room.api.push(room.strokesRef); room.myKeys.push(r.key); await room.api.set(r, s); }
+        updateButtons();
+      } catch (err) { roomError(err); }
+      return;
+    }
+    if (strokes.length && !confirm(`Open "${title}"? This replaces the drawing on that layout on this device.`)) return;
+    let id;
+    const match = [...document.querySelectorAll("#lb-gallery button[data-id]")].find(b => b.dataset.src !== "upload" && (b.dataset.src || "") === (img ? src : ""));
+    if (match) id = match.dataset.id;
+    else {   // a layout this site doesn't have (someone's upload): keep it as "My upload" on this device
+      try { localStorage.setItem("azbz-layout-upload-img", src); } catch {}
+      await buildGallery(); id = "upload";
+    }
+    layoutId = id;
+    showLayout(title, img, link, img ? src : "");
+    document.querySelectorAll("#lb-gallery button[data-id]").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+    strokes = list; redo = []; save(); resize();
+  });
+
   $("#lb-full").addEventListener("click", () => {
     const wrap = $("#layout-board");
     document.fullscreenElement ? document.exitFullscreen() : wrap.requestFullscreen?.();

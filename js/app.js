@@ -277,6 +277,77 @@ function exportRoster() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/* ---------- Sunday practice plan ---------- */
+let practice = null;
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const fmt12 = t => { const [h, m] = t.split(":").map(Number); return `${(h + 11) % 12 + 1}:${String(m).padStart(2, "0")}${h < 12 ? " AM" : " PM"}`; };
+const fmtShort = t => fmt12(t).replace(":00", "").replace(" ", "").toLowerCase();
+
+function renderPractice(pr, group = localStorage.getItem("azbz-practice-group") || "") {
+  practice = pr;
+  const ws = pr.windows || [], t0 = toMin(pr.doorsOpen), t1 = toMin(pr.ends), span = t1 - t0;
+  const pct = t => ((toMin(t) - t0) / span * 100).toFixed(2) + "%";
+  const w = (a, b) => ((toMin(b) - toMin(a)) / span * 100).toFixed(2) + "%";
+  const ticks = [];
+  for (let m = Math.ceil(t0 / 60) * 60; m <= t1; m += 60) ticks.push(`<span style="left:${((m - t0) / span * 100).toFixed(2)}%">${fmtShort(`${Math.floor(m / 60)}:00`)}</span>`);
+  const tr = pr.transition;
+  const mine = x => !group || x.group === group;
+  const chip = (v, label) => `<button class="chip ${group === v ? "active" : ""}" data-group="${esc(v)}" aria-pressed="${group === v}">${esc(label)}</button>`;
+
+  $("#practice-body").innerHTML = `
+    <div class="pr-top">
+      <p class="pr-meta"><span class="pr-badge">${esc(pr.badge)}</span><b>${esc(pr.day)}</b> · Doors open ${fmt12(pr.doorsOpen)} · Practice ends ${fmt12(pr.ends)}</p>
+      <div class="chips" role="group" aria-label="Highlight my group"><span class="chips-label">My group</span>${chip("", "Both")}${ws.map(x => chip(x.group, x.group)).join("")}</div>
+    </div>
+
+    <div class="pr-timeline" role="img" aria-label="${esc(ws.map(x => `${x.group}: arrive ${fmt12(x.arrive)}, practice ${fmt12(x.start)} to ${fmt12(x.end)}`).join("; "))}">
+      <div class="pr-track">
+        <div class="pr-ticks">${ticks.join("")}</div>
+        ${tr ? `<div class="pr-trans" style="left:${pct(tr.start)};width:${w(tr.start, tr.end)}"><span>Switch</span></div>` : ""}
+        ${ws.map(x => `<div class="pr-lane ${mine(x) ? "" : "dim"}" style="--c:${esc(x.color)}">
+          <span class="pr-lane-label">${esc(x.group)}</span>
+          <div class="pr-arrive" style="left:${pct(x.arrive)};width:${w(x.arrive, x.start)}" title="Arrive ${fmt12(x.arrive)}"></div>
+          <div class="pr-win" style="left:${pct(x.start)};width:${w(x.start, x.end)}"><b>${fmtShort(x.start)}–${fmtShort(x.end)}</b></div>
+        </div>`).join("")}
+      </div>
+      <p class="pr-legend"><i class="lg-arrive"></i>Arrive & set up <i class="lg-win"></i>On-field window <i class="lg-trans"></i>Transition</p>
+    </div>
+
+    <div class="pr-windows">
+      ${ws.map((x, i) => `<article class="pr-window ${mine(x) ? "" : "dim"} ${group && mine(x) ? "mine" : ""}" style="--c:${esc(x.color)}">
+        <p class="pr-wlabel">Window ${i + 1}${group && mine(x) ? ` <span>Your window</span>` : ""}</p>
+        <h3>${esc(x.group)}</h3>
+        <dl><div><dt>Arrive</dt><dd>${fmt12(x.arrive)}</dd></div><div><dt>Start</dt><dd>${fmt12(x.start)}</dd></div><div><dt>End</dt><dd>${fmt12(x.end)}</dd></div></dl>
+      </article>`).join("")}
+      ${tr ? `<article class="pr-window pr-switch">
+        <p class="pr-wlabel">${toMin(tr.end) - toMin(tr.start)}-minute transition</p>
+        <h3>${fmt12(tr.start)} – ${fmt12(tr.end)}</h3>
+        <ul>${tr.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+      </article>` : ""}
+    </div>
+
+    <div class="pr-cols">
+      <div>
+        <h3 class="subhead">Logistics</h3>
+        <ul class="pr-list">${(pr.logistics || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+        ${pr.logisticsWhy ? `<p class="callout-note">${esc(pr.logisticsWhy)}</p>` : ""}
+      </div>
+      <div>
+        <h3 class="subhead">Coaching & practice expectations</h3>
+        <ol class="pr-expect">${(pr.expectations || []).map(e => `<li><b>${esc(e.title)}</b><span>${esc(e.text)}</span></li>`).join("")}</ol>
+      </div>
+    </div>
+
+    <blockquote class="pr-final">
+      ${(pr.finalThoughts || []).map(p => `<p>${esc(p)}</p>`).join("")}
+      ${pr.motto ? `<p class="pr-motto">${esc(pr.motto)}</p>` : ""}
+    </blockquote>`;
+
+  $("#practice-body").querySelectorAll("[data-group]").forEach(b => b.addEventListener("click", () => {
+    localStorage.setItem("azbz-practice-group", b.dataset.group); renderPractice(pr, b.dataset.group);
+  }));
+}
+
 /* ---------- Sponsors ---------- */
 function renderSponsors(list) {
   const logo = s => s.wordmark
@@ -489,6 +560,7 @@ function updateSummaries() {
   const next = allEvents.filter(e => parseDate(e.endDate || e.date) >= t).sort((a, b) => parseDate(a.date) - parseDate(b.date));
   S("schedule", next.length ? `Next: ${next[0].title} · ${fmtLong(parseDate(next[0].date))} · ${next.length} upcoming` : "Nothing scheduled yet");
   const newsEls = document.querySelectorAll("#news-list .news h3");
+  if (practice) S("practice", `${practice.badge} · ` + practice.windows.map(x => `${x.group} ${fmtShort(x.start)}–${fmtShort(x.end)}`).join(" · "));
   S("news", newsEls.length ? `Latest: ${newsEls[0].textContent}` : "No news yet");
   const active = roster.filter(p => p.status !== "pending").length;
   S("roster", `${active} players · ${lines.length} lines${roster.length - active ? ` · ${roster.length - active} pending` : ""}`);
@@ -512,7 +584,8 @@ document.addEventListener("change", e => { if (e.target.closest("#gear-list")) u
     run("announcements", renderNews),
     run("roster", r => { roster = r; renderRoster(); }),
     run("resources", renderResources),
-    run("sponsors", renderSponsors)
+    run("sponsors", renderSponsors),
+    run("practice", renderPractice)
   ]);
   if (roster.length) renderRoster(); // re-render once position names are loaded
   updateSummaries();

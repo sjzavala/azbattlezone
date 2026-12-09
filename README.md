@@ -12,7 +12,8 @@ All content lives in the `data/` folder. On GitHub, open a file, click the ✏�
 | `data/events.json` | Schedule (practices, tournaments, meetings). Past events move to the "Past" tab automatically |
 | `data/announcements.json` | News posts. `"pinned": true` keeps one on top |
 | `data/roster.json` | Players: name, number, position, captain, photo |
-| `data/resources.json` | Playbook entries, gear checklist, forms & links |
+| `data/resources.json` | Playbook entries, callouts, gear checklist, forms & links |
+| `data/practice.json` | Sunday practice plan: windows, transition, logistics, expectations. Times are 24-hour (`"07:45"`); the timeline redraws itself |
 
 **Event format:** `{ "date": "2027-01-23", "endDate": "2027-01-24", "time": "7:00 AM", "title": "...", "type": "tournament", "location": "...", "notes": "..." }`
 `type` can be `practice`, `tournament`, or `meeting`. `endDate` is optional.
@@ -46,7 +47,13 @@ The site is public. Use first name + last initial for youth players, never post 
 
 ## Layouts & plays board
 
-The **Layouts** section lets anyone draw plays on a field layout: free draw, arrows, numbered player markers, 5 colors, undo/redo, full screen, and save or share the picture. Drawings save on each person's own device.
+The **Layouts** section lets anyone draw plays on a field layout: free draw, arrows, numbered player markers, 5 colors, undo/redo, full screen. Drawings save on each person's own device.
+
+**Export** (orange button) offers:
+- **Image (PNG):** a picture of the layout and play.
+- **Play sheet:** a printable, team-branded page with a play name, notes and 1–5 assignments. Print it or choose *Save as PDF*.
+- **Share image** (phones): send it straight to a text or group chat.
+- **Play file** (`.json`): the layout and every line, so it can be re-opened and edited later. **Open a play file…** loads one. In a live room, opening a play file loads it for everyone.
 
 - **Players:** tap **Upload layout** and pick a top-down screenshot of the layout (for example from GunzUp). It stays on that device.
 - **Coaches: add a layout everyone sees.** Upload the image to `img/layouts/` on GitHub, then add an entry to `data/layouts.json`:

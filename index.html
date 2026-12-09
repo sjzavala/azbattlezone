@@ -18,6 +18,7 @@
     <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav">
       <a href="#schedule">Schedule</a>
+      <a href="#practice">Practice</a>
       <a href="#news">News</a>
       <a href="#roster">Roster</a>
       <a href="#coaches">Coaches</a>
@@ -66,6 +67,11 @@
         </div>
       </div>
       <ol id="event-list" class="event-list"></ol>
+    </section>
+
+    <section id="practice" class="section">
+      <h2>Sunday Practice</h2>
+      <div id="practice-body" class="practice"></div>
     </section>
 
     <section id="news" class="section">
@@ -176,9 +182,19 @@
             <button id="lb-undo" title="Undo">↶</button>
             <button id="lb-redo" title="Redo">↷</button>
             <button id="lb-clear">Clear</button>
-            <button id="lb-download">⬇ Save image</button>
-            <button id="lb-share" hidden>Share</button>
             <button id="lb-full" title="Full screen">⛶</button>
+            <div class="lb-export">
+              <button id="lb-export-btn" class="lb-export-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lb-export-menu">⤓ Export <span aria-hidden="true">▾</span></button>
+              <div id="lb-export-menu" class="lb-menu" role="menu" hidden>
+                <button role="menuitem" data-exp="png"><span>🖼️</span><b>Image (PNG)</b><small>Picture of the layout and your play</small></button>
+                <button role="menuitem" data-exp="sheet"><span>🖨️</span><b>Play sheet · print or PDF</b><small>Team-branded page with a play name and notes</small></button>
+                <button role="menuitem" data-exp="share" hidden><span>📤</span><b>Share image</b><small>Send it in a text or group chat</small></button>
+                <button role="menuitem" data-exp="file"><span>💾</span><b>Play file</b><small>Re-open it later and keep editing</small></button>
+                <hr>
+                <button role="menuitem" data-exp="open"><span>📂</span><b>Open a play file…</b><small>Load a play someone sent you</small></button>
+              </div>
+              <input type="file" id="lb-import" accept=".json,application/json" hidden>
+            </div>
           </div>
         </div>
         <div class="lb-canvas-wrap"><canvas id="lb-canvas"></canvas></div>
